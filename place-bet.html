@@ -127,6 +127,31 @@
             margin-bottom: 12px;
             display: none;
         }
+        #imagePreviewStrip img {
+            width: 84px;
+            height: 84px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .thumb-wrap {
+            position: relative;
+        }
+        .thumb-remove {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: #dc2626;
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: bold;
+        }
         .remove-photo {
             width: 280px;
             text-align: center;
@@ -148,14 +173,15 @@
         This bet is automatically against the whole group. If you win, you get the amount from each other player. If you lose, you pay each other player.
     </div>
 
-    <div class="section-label">Screenshot (optional)</div>
+    <div class="section-label">Screenshot(s) (optional)</div>
+    <div style="width:280px; font-size:12px; color:#64748b; margin-bottom:10px; text-align:left;">If a parlay needed multiple screenshots (too many legs to fit one screen), add them all here \u2014 we'll combine them into one bet.</div>
     <div class="photo-upload" id="uploadArea" onclick="document.getElementById('photoInput').click()">
-        Tap to add a screenshot of the bet
+        Tap to add screenshot(s) of the bet
     </div>
-    <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="previewPhoto()">
-    <img id="imagePreview">
-    <div class="remove-photo" id="removePhoto" onclick="clearPhoto()">Remove photo</div>
-    <button id="extractBtn" onclick="extractFromPhoto()" style="display:none; background-color:#7c3aed; margin-bottom:16px;">Extract Details from Screenshot</button>
+    <input type="file" id="photoInput" accept="image/*" multiple style="display:none" onchange="previewPhotos()">
+    <div id="imagePreviewStrip" style="display:none; width:280px; display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;"></div>
+    <div class="remove-photo" id="removePhoto" onclick="clearPhoto()">Remove all photos</div>
+    <button id="extractBtn" onclick="extractFromPhoto()" style="display:none; background-color:#7c3aed; margin-bottom:16px;">Extract Details from Screenshot(s)</button>
     <div id="extractMessage" style="text-align:center; font-size:13px; margin-bottom:10px; min-height:16px;"></div>
     <div id="multiConfirmMessage" style="text-align:center; font-size:14px; margin-bottom:10px; min-height:16px;"></div>
     <div id="multiBetReview"></div>
@@ -186,7 +212,7 @@
     const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey);
 
     let currentUser = null;
-    let selectedFile = null;
+    let selectedFiles = [];
     let currentMultiBets = [];
 
     function init() {
@@ -202,23 +228,43 @@
         }
     }
 
-    function previewPhoto() {
+    function previewPhotos() {
         const input = document.getElementById('photoInput');
-        const file = input.files[0];
-        if (!file) return;
+        const newFiles = Array.from(input.files || []);
+        if (newFiles.length === 0) return;
 
-        selectedFile = file;
-        const preview = document.getElementById('imagePreview');
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            preview.src = e.target.result;
-            preview.style.display = 'block';
-        };
-        reader.readAsDataURL(file);
+        selectedFiles = selectedFiles.concat(newFiles);
+        renderPreviewStrip();
 
         document.getElementById('uploadArea').style.display = 'none';
         document.getElementById('removePhoto').style.display = 'block';
         document.getElementById('extractBtn').style.display = 'block';
+        input.value = ''; // allow re-adding the same file / adding more later
+    }
+
+    function renderPreviewStrip() {
+        const strip = document.getElementById('imagePreviewStrip');
+        strip.innerHTML = '';
+        strip.style.display = selectedFiles.length > 0 ? 'flex' : 'none';
+
+        selectedFiles.forEach((file, i) => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const wrap = document.createElement('div');
+                wrap.className = 'thumb-wrap';
+                wrap.innerHTML = `<img src="${e.target.result}"><div class="thumb-remove" onclick="removeOnePhoto(${i})">&times;</div>`;
+                strip.appendChild(wrap);
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function removeOnePhoto(index) {
+        selectedFiles.splice(index, 1);
+        renderPreviewStrip();
+        if (selectedFiles.length === 0) {
+            clearPhoto();
+        }
     }
 
     function calculatePotentialWin() {
@@ -246,17 +292,21 @@
     }
 
     async function extractFromPhoto() {
-        if (!selectedFile) return;
+        if (selectedFiles.length === 0) return;
 
         const btn = document.getElementById('extractBtn');
         const messageDiv = document.getElementById('extractMessage');
         btn.disabled = true;
-        btn.textContent = 'Reading screenshot...';
+        btn.textContent = 'Reading screenshot(s)...';
         messageDiv.textContent = '';
         messageDiv.style.color = '#94a3b8';
 
         try {
-            const base64 = await fileToBase64(selectedFile);
+            const imagesPayload = await Promise.all(selectedFiles.map(async (file) => ({
+                imageBase64: await fileToBase64(file),
+                mediaType: file.type
+            })));
+
             const { data: { session } } = await supabaseClient.auth.getSession();
 
             const response = await fetch('https://nygnhiaerazayvcgvrwe.supabase.co/functions/v1/extract-bet', {
@@ -266,8 +316,7 @@
                     'Authorization': 'Bearer ' + session.access_token
                 },
                 body: JSON.stringify({
-                    imageBase64: base64,
-                    mediaType: selectedFile.type
+                    images: imagesPayload
                 })
             });
 
@@ -311,7 +360,7 @@
             messageDiv.style.color = '#f87171';
         } finally {
             btn.disabled = false;
-            btn.textContent = 'Extract Details from Screenshot';
+            btn.textContent = 'Extract Details from Screenshot(s)';
         }
     }
 
@@ -346,10 +395,11 @@
         messageDiv.style.color = '#94a3b8';
 
         let imageUrl = null;
-        if (selectedFile) {
-            const fileExt = selectedFile.name.split('.').pop();
+        if (selectedFiles.length > 0) {
+            const file = selectedFiles[0];
+            const fileExt = file.name.split('.').pop();
             const fileName = `${currentUser.id}-${Date.now()}.${fileExt}`;
-            const { error: uploadError } = await supabaseClient.storage.from('bet-screenshots').upload(fileName, selectedFile);
+            const { error: uploadError } = await supabaseClient.storage.from('bet-screenshots').upload(fileName, file);
             if (!uploadError) {
                 const { data: publicUrlData } = supabaseClient.storage.from('bet-screenshots').getPublicUrl(fileName);
                 imageUrl = publicUrlData.publicUrl;
@@ -396,9 +446,10 @@
     }
 
     function clearPhoto() {
-        selectedFile = null;
+        selectedFiles = [];
         document.getElementById('photoInput').value = '';
-        document.getElementById('imagePreview').style.display = 'none';
+        document.getElementById('imagePreviewStrip').innerHTML = '';
+        document.getElementById('imagePreviewStrip').style.display = 'none';
         document.getElementById('uploadArea').style.display = 'block';
         document.getElementById('removePhoto').style.display = 'none';
         document.getElementById('extractBtn').style.display = 'none';
@@ -431,14 +482,15 @@
 
         let imageUrl = null;
 
-        if (selectedFile) {
-            const fileExt = selectedFile.name.split('.').pop();
+        if (selectedFiles.length > 0) {
+            const file = selectedFiles[0];
+            const fileExt = file.name.split('.').pop();
             const fileName = `${currentUser.id}-${Date.now()}.${fileExt}`;
 
             const { error: uploadError } = await supabaseClient
                 .storage
                 .from('bet-screenshots')
-                .upload(fileName, selectedFile);
+                .upload(fileName, file);
 
             if (uploadError) {
                 messageDiv.textContent = 'Photo upload failed: ' + uploadError.message;
