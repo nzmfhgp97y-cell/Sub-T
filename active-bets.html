@@ -226,14 +226,6 @@
             };
         });
 
-        if (currentUser.role !== 'admin') {
-            // Summary totals across ALL active bets (both yours and others') since that's your real exposure
-            const totalRisk = allBets.reduce((sum, b) => sum + b.youLose, 0);
-            const totalPotential = allBets.reduce((sum, b) => sum + b.youWin, 0);
-            document.getElementById('totalRisk').textContent = '$' + totalRisk.toFixed(2);
-            document.getElementById('totalPotential').textContent = '$' + totalPotential.toFixed(2);
-        }
-
         renderTab();
     }
 
@@ -252,6 +244,14 @@
         const filtered = isAdmin
             ? allBets
             : allBets.filter(b => currentTab === 'mine' ? b.isCreator : !b.isCreator);
+
+        if (!isAdmin) {
+            // Summary now reflects only the currently selected tab (My Bets vs Others' Bets)
+            const totalRisk = filtered.reduce((sum, b) => sum + b.youLose, 0);
+            const totalPotential = filtered.reduce((sum, b) => sum + b.youWin, 0);
+            document.getElementById('totalRisk').textContent = '$' + totalRisk.toFixed(2);
+            document.getElementById('totalPotential').textContent = '$' + totalPotential.toFixed(2);
+        }
 
         if (filtered.length === 0) {
             listDiv.innerHTML = '';
