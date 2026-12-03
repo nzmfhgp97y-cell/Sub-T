@@ -222,7 +222,7 @@
 
         const { data: bets, error } = await supabaseClient
             .from('bets')
-            .select('id, description, creator_id, amount, potential_win, odds, image_url, created_at, creator:profiles!bets_creator_id_fkey(name)')
+            .select('id, description, creator_id, amount, potential_win, odds, original_odds, leg_void_note, image_url, created_at, creator:profiles!bets_creator_id_fkey(name)')
             .eq('status', 'pending')
             .order('created_at', { ascending: true });
 
@@ -269,6 +269,20 @@
                         <span>Potential Win (per player)</span>
                         <span>$${bet.potential_win ? Number(bet.potential_win).toFixed(2) : Number(bet.amount).toFixed(2)}</span>
                     </div>
+                    ${bet.leg_void_note ? `<div style="font-size:12px; color:#fbbf24; margin:8px 0;">Leg voided: ${bet.leg_void_note}</div>` : ''}
+                    ${/^parlay/i.test(bet.description) ? `
+                    <button onclick="toggleLegPanel('${bet.id}')" style="width:100%; margin-top:10px; padding:10px; border-radius:8px; border:1px solid #475569; background:transparent; color:#fbbf24; font-size:14px; font-weight:bold; cursor:pointer;">Void / tie one leg</button>
+                    <div id="leg-panel-${bet.id}" style="display:none; background:#0f172a; border-radius:8px; padding:12px; margin-top:8px; font-size:13px; color:#cbd5e1;">
+                        <div style="margin-bottom:6px;">Odds of the leg that tied (e.g. -110)</div>
+                        <input id="leg-odds-${bet.id}" type="text" placeholder="-110" oninput="updateLegPreview('${bet.id}')" style="width:100%; padding:8px; border-radius:6px; border:none; box-sizing:border-box; margin-bottom:8px;">
+                        <div style="margin-bottom:6px;">Which leg? (saved as a note)</div>
+                        <input id="leg-note-${bet.id}" type="text" placeholder="Giants -4 tied" style="width:100%; padding:8px; border-radius:6px; border:none; box-sizing:border-box; margin-bottom:8px;">
+                        <div style="margin-bottom:6px;">New combined odds (editable)</div>
+                        <input id="leg-new-odds-${bet.id}" type="text" style="width:100%; padding:8px; border-radius:6px; border:none; box-sizing:border-box; margin-bottom:8px;">
+                        <div style="margin-bottom:6px;">New potential win (editable)</div>
+                        <input id="leg-new-win-${bet.id}" type="number" step="0.01" style="width:100%; padding:8px; border-radius:6px; border:none; box-sizing:border-box; margin-bottom:10px;">
+                        <button onclick="applyLegVoid('${bet.id}')" style="width:100%; padding:10px; border-radius:8px; border:none; background:#d97706; color:white; font-weight:bold; cursor:pointer;">Apply new odds</button>
+                    </div>` : ''}
                     <div class="verify-buttons">
                         <button class="btn-won" onclick="resolveBet('${bet.id}', 'won')">Won</button>
                         <button class="btn-lost" onclick="resolveBet('${bet.id}', 'lost')">Lost</button>
@@ -278,6 +292,65 @@
                 </div>
             `;
         }).join('');
+    }
+
+    function americanToDecimal(o) {
+        o = parseFloat(o);
+        if (isNaN(o) || o === 0) return null;
+        return o > 0 ? 1 + o / 100 : 1 + 100 / Math.abs(o);
+    }
+
+    function decimalToAmerican(d) {
+        if (d >= 2) return '+' + Math.round((d - 1) * 100);
+        return '-' + Math.round(100 / (d - 1));
+    }
+
+    function toggleLegPanel(betId) {
+        const panel = document.getElementById('leg-panel-' + betId);
+        panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function updateLegPreview(betId) {
+        const bet = pendingBets.find(b => b.id === betId);
+        const full = americanToDecimal(bet.odds);
+        const leg = americanToDecimal(document.getElementById('leg-odds-' + betId).value);
+        if (!full || !leg) return;
+        const newDec = full / leg;
+        if (newDec <= 1) return;
+        document.getElementById('leg-new-odds-' + betId).value = decimalToAmerican(newDec);
+        document.getElementById('leg-new-win-' + betId).value = (Number(bet.amount) * (newDec - 1)).toFixed(2);
+    }
+
+    async function applyLegVoid(betId) {
+        const bet = pendingBets.find(b => b.id === betId);
+        const newOdds = document.getElementById('leg-new-odds-' + betId).value.trim();
+        const newWin = document.getElementById('leg-new-win-' + betId).value;
+        const noteInput = document.getElementById('leg-note-' + betId).value.trim();
+
+        if (!newOdds || !newWin || Number(newWin) <= 0) {
+            alert('Enter the voided leg\'s odds (or fill in the new odds and potential win manually) first.');
+            return;
+        }
+
+        const oldOdds = bet.odds || '?';
+        const thisNote = (noteInput || 'One leg voided') + ': ' + oldOdds + ' \u2192 ' + newOdds;
+        const fullNote = bet.leg_void_note ? bet.leg_void_note + '; ' + thisNote : thisNote;
+
+        const { error } = await supabaseClient
+            .from('bets')
+            .update({
+                odds: newOdds,
+                potential_win: Number(newWin),
+                original_odds: bet.original_odds || bet.odds || null,
+                leg_void_note: fullNote
+            })
+            .eq('id', betId);
+
+        if (error) {
+            alert('Could not update bet: ' + error.message);
+            return;
+        }
+        loadPendingBets();
     }
 
     async function resolveBet(betId, outcome) {
@@ -330,7 +403,7 @@
         pendingBets.forEach((bet, i) => {
             const creatorName = bet.creator ? bet.creator.name : 'Unknown';
             const placedDateTime = new Date(bet.created_at).toLocaleString('en-US');
-            text += `${i + 1}. "${bet.description}" ${bet.odds ? '(odds: ' + bet.odds + ') ' : ''}- bet by ${creatorName}, placed ${placedDateTime}\n`;
+            text += `${i + 1}. "${bet.description}" ${bet.odds ? '(odds: ' + bet.odds + ') ' : ''}- bet by ${creatorName}, placed ${placedDateTime}${bet.leg_void_note ? ' [NOTE: a leg was already voided/tied (' + bet.leg_void_note + '). Ignore that leg; judge the bet on the remaining legs only.]' : ''}\n`;
         });
 
         navigator.clipboard.writeText(text).then(() => {

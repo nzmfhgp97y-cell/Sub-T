@@ -178,6 +178,7 @@
     <div class="photo-upload" id="uploadArea" onclick="document.getElementById('photoInput').click()">
         Tap to add screenshot(s) of the bet
     </div>
+    <div style="width:280px; font-size:12px; color:#64748b; margin:-6px 0 12px 0; text-align:left;">Tip: for a parlay, make sure the legs (or the straights listed under it) are visible in the screenshot.</div>
     <input type="file" id="photoInput" accept="image/*" multiple style="display:none" onchange="previewPhotos()">
     <div id="imagePreviewStrip" style="display:none; width:280px; display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;"></div>
     <div class="remove-photo" id="removePhoto" onclick="clearPhoto()">Remove all photos</div>
@@ -338,7 +339,13 @@
 
             if (detectedBets.length === 1) {
                 const b = detectedBets[0];
-                if (b.description) document.getElementById('description').value = b.description;
+                const legsMissing = b.description && b.description.includes('LEGS MISSING');
+                if (legsMissing) {
+                    document.getElementById('description').value = '';
+                    document.getElementById('description').placeholder = 'Type out each leg of the parlay here';
+                } else if (b.description) {
+                    document.getElementById('description').value = b.description;
+                }
                 if (b.amount) document.getElementById('amount').value = b.amount;
                 if (b.odds) document.getElementById('odds').value = b.odds;
 
@@ -348,8 +355,13 @@
                     calculatePotentialWin();
                 }
 
-                messageDiv.textContent = 'Details filled in below \u2014 please review before submitting!';
-                messageDiv.style.color = '#4ade80';
+                if (legsMissing) {
+                    messageDiv.textContent = "We couldn't see the legs of this parlay. Type them into the bet description below (or add a screenshot where the legs are showing), then submit.";
+                    messageDiv.style.color = '#fbbf24';
+                } else {
+                    messageDiv.textContent = 'Details filled in below \u2014 please review before submitting!';
+                    messageDiv.style.color = '#4ade80';
+                }
             } else {
                 messageDiv.textContent = '';
                 renderMultiBetReview(detectedBets);
@@ -373,9 +385,10 @@
                 <div style="font-size:13px; color:#94a3b8; margin-bottom:14px;">Uncheck any you don't want to log, then submit the rest.</div>
                 ${bets.map((b, i) => `
                     <label style="display:flex; align-items:flex-start; gap:12px; padding:12px 0; border-top:1px solid #334155; cursor:pointer;">
-                        <input type="checkbox" id="multi-bet-${i}" checked style="width:20px !important; height:20px; min-width:20px; padding:0 !important; margin:2px 0 0 0 !important; flex-shrink:0; accent-color:#16a34a;">
+                        <input type="checkbox" id="multi-bet-${i}" ${(b.description || '').includes('LEGS MISSING') ? '' : 'checked'} style="width:20px !important; height:20px; min-width:20px; padding:0 !important; margin:2px 0 0 0 !important; flex-shrink:0; accent-color:#16a34a;">
                         <div style="font-size:14px; flex:1; min-width:0;">
-                            <div style="font-weight:bold; margin-bottom:4px;">${b.description || '(no description found)'}</div>
+                            <div style="font-weight:bold; margin-bottom:4px;">${(b.description || '').includes('LEGS MISSING') ? 'Parlay (legs not visible)' : (b.description || '(no description found)')}</div>
+                            ${(b.description || '').includes('LEGS MISSING') ? '<div style="color:#fbbf24; font-size:12px; margin-bottom:4px;">Legs not visible, so this is unchecked. Add a screenshot with the legs showing, or enter this bet manually.</div>' : ''}
                             <div style="color:#94a3b8; font-size:13px;">
                                 $${b.amount ?? '?'} wagered ${b.odds ? '&middot; odds ' + b.odds : ''} ${b.potential_win !== null && b.potential_win !== undefined ? '&middot; wins $' + b.potential_win : ''}
                             </div>
@@ -413,7 +426,7 @@
             if (!checkbox || !checkbox.checked) continue;
 
             const b = bets[i];
-            if (!b.description || !b.amount) continue;
+            if (!b.description || !b.amount || b.description.includes('LEGS MISSING')) continue;
 
             const { error } = await supabaseClient.from('bets').insert({
                 creator_id: currentUser.id,

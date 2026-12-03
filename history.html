@@ -257,7 +257,7 @@
 
         const { data: bets, error } = await supabaseClient
             .from('bets')
-            .select('id, description, creator_id, amount, potential_win, odds, image_url, status, resolved_at, admin_comment, creator:profiles!bets_creator_id_fkey(name)')
+            .select('id, description, creator_id, amount, potential_win, odds, image_url, status, resolved_at, admin_comment, leg_void_note, creator:profiles!bets_creator_id_fkey(name)')
             .in('status', ['won', 'lost', 'void'])
             .order('resolved_at', { ascending: false });
 
@@ -426,6 +426,7 @@
                     </div>
                     ${isAdmin ? '' : `<div class="result-amount ${resultClass}">${resultSign}$${Math.abs(entry.yourResult).toFixed(2)}</div>`}
                     ${entry.admin_comment ? `<div class="admin-comment">"${entry.admin_comment}"</div>` : ''}
+                    ${entry.leg_void_note ? `<div class="admin-comment" style="color:#fbbf24;">Leg voided: ${entry.leg_void_note}</div>` : ''}
                 </div>
             `;
         }).join('');
