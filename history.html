@@ -10,174 +10,40 @@
     <link rel="apple-touch-icon" href="SUB T - 16.png">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
-        body {
-            margin: 0;
-            background-color: #0f172a;
-            color: white;
-            font-family: Arial, sans-serif;
-        }
-        .container {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 30px 20px;
-        }
-        .logo {
-            width: 160px;
-            margin-bottom: 10px;
-        }
-        h1 {
-            font-size: 30px;
-            margin: 5px 0 20px 0;
-        }
-        .summary-card {
-            background: white;
-            color: #1e1b4b;
-            border-radius: 14px;
-            padding: 16px 12px;
-            display: flex;
-            justify-content: space-between;
-            gap: 8px;
-            margin-bottom: 25px;
-            width: 320px;
-            box-sizing: border-box;
-        }
-        .summary-item {
-            text-align: center;
-            flex: 1;
-            min-width: 0;
-        }
-        .summary-label {
-            font-size: 11px;
-            color: #64748b;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 4px;
-        }
-        .summary-value {
-            font-size: 19px;
-            font-weight: bold;
-            white-space: nowrap;
-        }
-        .summary-value.win { color: #16a34a; }
-        .summary-value.lose { color: #dc2626; }
-        .tabs {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 20px;
-        }
-        .tab {
-            padding: 10px 20px;
-            border-radius: 8px;
-            background: #1e293b;
-            color: #94a3b8;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: bold;
-            border: 1px solid #334155;
-        }
-        .tab.active {
-            background: #2563eb;
-            color: white;
-            border-color: #2563eb;
-        }
-        .bet-card {
-            background: #1e293b;
-            border: 1px solid #334155;
-            border-radius: 12px;
-            padding: 18px 22px;
-            width: 340px;
-            margin-bottom: 16px;
-            box-sizing: border-box;
-        }
-        .bet-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-        }
-        .bet-desc {
-            font-size: 17px;
-            font-weight: bold;
-            margin-bottom: 6px;
-        }
-        .outcome-badge {
-            font-size: 12px;
-            font-weight: bold;
-            padding: 3px 10px;
-            border-radius: 20px;
-            white-space: nowrap;
-            margin-left: 10px;
-        }
-        .outcome-badge.won {
-            background: #16a34a;
-            color: white;
-        }
-        .outcome-badge.lost {
-            background: #dc2626;
-            color: white;
-        }
-        .outcome-badge.void {
-            background: #64748b;
-            color: white;
-        }
-        .admin-comment {
-            font-size: 13px;
-            color: #cbd5e1;
-            font-style: italic;
-            background: #0f172a;
-            border-radius: 6px;
-            padding: 8px 10px;
-            margin-top: 8px;
-        }
-        .bet-meta {
-            font-size: 13px;
-            color: #64748b;
-            margin-bottom: 12px;
-        }
-        .bet-photo {
-            width: 100%;
-            border-radius: 8px;
-            margin-bottom: 12px;
-        }
-        .bet-row {
-            display: flex;
-            justify-content: space-between;
-            font-size: 14px;
-            padding: 3px 0;
-        }
-        .odds-badge {
-            display: inline-block;
-            background: #334155;
-            color: #cbd5e1;
-            font-size: 12px;
-            padding: 2px 8px;
-            border-radius: 6px;
-            margin-left: 8px;
-        }
-        .result-amount {
-            font-size: 20px;
-            font-weight: bold;
-            margin-top: 8px;
-            text-align: right;
-        }
-        .result-amount.win { color: #4ade80; }
-        .result-amount.lose { color: #f87171; }
-        .no-bets {
-            color: #64748b;
-            font-style: italic;
-            margin-top: 20px;
-        }
-        .back {
-            margin-top: 20px;
-            color: #94a3b8;
-            font-size: 14px;
-            cursor: pointer;
-            text-decoration: underline;
-        }
-        #status {
-            color: #94a3b8;
-        }
+        body { margin: 0; background-color: #0f172a; color: white; font-family: Arial, sans-serif; }
+        .container { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 30px 12px; }
+        .logo { width: 160px; margin-bottom: 10px; }
+        h1 { font-size: 30px; margin: 5px 0 20px 0; }
+        .summary-card { background: white; color: #1e1b4b; border-radius: 14px; padding: 16px 12px; display: flex; justify-content: space-between; gap: 8px; margin-bottom: 20px; width: 320px; box-sizing: border-box; }
+        .summary-item { text-align: center; flex: 1; min-width: 0; }
+        .summary-label { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+        .summary-value { font-size: 19px; font-weight: bold; white-space: nowrap; }
+        .win { color: #16a34a; } .lose { color: #dc2626; }
+        .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 14px; }
+        .tab, .action-btn { padding: 10px 16px; border-radius: 8px; background: #1e293b; color: #94a3b8; cursor: pointer; font-size: 14px; font-weight: bold; border: 1px solid #334155; }
+        .tab.active { background: #2563eb; color: white; border-color: #2563eb; }
+        .action-btn { color: #e2e8f0; }
+        .action-btn:hover { border-color: #2563eb; }
+        select { padding: 10px 14px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #e2e8f0; font-size: 14px; }
+        #copyMsg { font-size: 13px; color: #4ade80; min-height: 18px; margin-bottom: 8px; }
+        .table-wrap { width: 100%; max-width: 1300px; overflow-x: auto; border: 1px solid #334155; border-radius: 10px; }
+        table { border-collapse: collapse; width: 100%; font-size: 13px; min-width: 900px; }
+        th { background: #1e293b; color: #94a3b8; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; text-align: left; padding: 10px 8px; white-space: nowrap; }
+        td { padding: 9px 8px; border-top: 1px solid #1e293b; vertical-align: top; }
+        .num { text-align: right; white-space: nowrap; }
+        th.num { text-align: right; }
+        .pos { color: #4ade80; } .neg { color: #f87171; } .zero { color: #64748b; }
+        .desc { min-width: 220px; max-width: 320px; }
+        .notes { min-width: 160px; max-width: 260px; color: #cbd5e1; font-style: italic; }
+        .badge { display: inline-block; font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 12px; color: white; }
+        .badge.won { background: #16a34a; } .badge.lost { background: #dc2626; } .badge.void { background: #64748b; } .badge.admin { background: #7c3aed; }
+        .odds-badge { display: inline-block; background: #334155; color: #cbd5e1; font-size: 11px; padding: 1px 6px; border-radius: 6px; }
+        .pic-btn { background: transparent; border: 1px solid #475569; color: #93c5fd; border-radius: 6px; padding: 3px 8px; cursor: pointer; font-size: 12px; }
+        .pic-row td { background: #0b1220; }
+        .pic-row img { max-width: 320px; width: 100%; border-radius: 8px; }
+        tfoot td { font-weight: bold; background: #1e293b; border-top: 2px solid #334155; }
+        .empty { color: #64748b; font-style: italic; padding: 20px; text-align: center; }
+        .back { margin-top: 20px; color: #94a3b8; font-size: 14px; cursor: pointer; text-decoration: underline; }
     </style>
 </head>
 <body>
@@ -186,34 +52,25 @@
     <img src="SUB T - 16.png" class="logo">
     <h1>History</h1>
 
-    <div class="summary-card">
-        <div class="summary-item">
-            <div class="summary-label">Total Won</div>
-            <div class="summary-value win" id="totalWon">--</div>
-        </div>
-        <div class="summary-item">
-            <div class="summary-label">Total Lost</div>
-            <div class="summary-value lose" id="totalLost">--</div>
-        </div>
-        <div class="summary-item">
-            <div class="summary-label">Net</div>
-            <div class="summary-value" id="netTotal">--</div>
-        </div>
+    <div class="summary-card" id="summaryCard">
+        <div class="summary-item"><div class="summary-label">Total Won</div><div class="summary-value win" id="totalWon">--</div></div>
+        <div class="summary-item"><div class="summary-label">Total Lost</div><div class="summary-value lose" id="totalLost">--</div></div>
+        <div class="summary-item"><div class="summary-label">Net</div><div class="summary-value" id="netTotal">--</div></div>
     </div>
 
-    <div class="tabs" id="periodTabs">
-        <div class="tab active" id="tabCycle" onclick="switchPeriod('cycle')">Current Cycle</div>
-        <div class="tab" id="tabAllTime" onclick="switchPeriod('alltime')">All Time</div>
+    <div class="controls">
+        <div class="tab active" id="tabCycle" onclick="setPeriod('cycle')">Current Cycle</div>
+        <div class="tab" id="tabAllTime" onclick="setPeriod('alltime')">All Time</div>
+        <select id="monthSelect" onchange="setMonth(this.value)"><option value="all">All months</option></select>
+        <div class="tab" id="tabMine" onclick="toggleMine()">Only my bets</div>
     </div>
-
-    <div class="tabs">
-        <div class="tab active" id="tabMine" onclick="switchTab('mine')">My Bets</div>
-        <div class="tab" id="tabAll" onclick="switchTab('all')">All Bets</div>
+    <div class="controls">
+        <button class="action-btn" onclick="copyTable()">Copy table (for Excel)</button>
+        <button class="action-btn" onclick="downloadCSV()">Download CSV</button>
     </div>
+    <div id="copyMsg"></div>
 
-    <div id="betsList">Loading...</div>
-    <div id="status"></div>
-
+    <div class="table-wrap"><table id="historyTable"></table></div>
     <div class="back" onclick="window.location.href='dashboard.html'">Back to Dashboard</div>
 </div>
 
@@ -222,214 +79,204 @@
     const supabaseKey = 'sb_publishable_vuQJdEIU6qUhTlzuD3z1yg_Vy7eH5d9';
     const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey);
 
-    let currentUser = null;
-    let allBets = [];
-    let currentTab = 'mine';
-    let currentPeriod = 'cycle';
+    let currentUser = null, isAdmin = false;
+    let players = [], entries = [];
     let cycleStart = new Date(0);
+    let period = 'cycle', month = 'all', onlyMine = false;
+
+    function esc(s) {
+        return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    const money = n => '$' + Math.abs(n).toFixed(2);
+    const monthKey = d => new Date(d).toLocaleString('en-US', { month: 'long', year: 'numeric' });
 
     function init() {
         const stored = localStorage.getItem('subt_user');
-        if (!stored) {
-            window.location.href = 'login.html';
-            return;
-        }
+        if (!stored) { window.location.href = 'login.html'; return; }
         currentUser = JSON.parse(stored);
-        if (currentUser.role === 'admin') {
-            currentTab = 'all';
+        isAdmin = currentUser.role === 'admin';
+        if (isAdmin) {
+            document.getElementById('summaryCard').style.display = 'none';
             document.getElementById('tabMine').style.display = 'none';
-            document.getElementById('tabAll').classList.add('active');
         }
-        loadHistory();
+        loadData();
     }
 
-    async function loadHistory() {
-        const statusDiv = document.getElementById('status');
+    async function loadData() {
+        const table = document.getElementById('historyTable');
+        table.innerHTML = '<tr><td class="empty">Loading...</td></tr>';
 
-        const { data: settings } = await supabaseClient
-            .from('app_settings')
-            .select('cycle_start')
-            .eq('id', 1)
-            .single();
-        if (settings) {
-            cycleStart = new Date(settings.cycle_start);
-        }
+        const { data: settings } = await supabaseClient.from('app_settings').select('cycle_start').eq('id', 1).single();
+        if (settings) cycleStart = new Date(settings.cycle_start);
 
-        const { data: bets, error } = await supabaseClient
+        const { data: profs, error: pErr } = await supabaseClient.from('profiles').select('id, name').eq('role', 'player').order('name');
+        const { data: bets, error: bErr } = await supabaseClient
             .from('bets')
-            .select('id, description, creator_id, amount, potential_win, odds, image_url, status, resolved_at, admin_comment, leg_void_note, creator:profiles!bets_creator_id_fkey(name)')
-            .in('status', ['won', 'lost', 'void'])
-            .order('resolved_at', { ascending: false });
-
-        if (error) {
-            statusDiv.textContent = 'Could not load history: ' + error.message;
-            return;
-        }
-
-        const { data: adjustments, error: adjError } = await supabaseClient
+            .select('id, description, creator_id, amount, potential_win, odds, leg_void_note, image_url, status, resolved_at, admin_comment, creator:profiles!bets_creator_id_fkey(name)')
+            .in('status', ['won', 'lost', 'void']);
+        const { data: adjs, error: aErr } = await supabaseClient
             .from('adjustments')
-            .select('id, target_user_id, amount, reason, created_at, target:profiles!adjustments_target_user_id_fkey(name)')
-            .order('created_at', { ascending: false });
+            .select('id, target_user_id, amount, reason, created_at, target:profiles!adjustments_target_user_id_fkey(name)');
 
-        if (adjError) {
-            statusDiv.textContent = 'Could not load adjustments: ' + adjError.message;
+        if (pErr || bErr || aErr) {
+            table.innerHTML = '<tr><td class="empty">Could not load history: ' + esc((pErr || bErr || aErr).message) + '</td></tr>';
             return;
         }
+        players = profs || [];
 
-        const betEntries = (bets || []).map(bet => {
-            const amount = Number(bet.amount);
-            const winAmount = bet.potential_win ? Number(bet.potential_win) : amount;
-            const isCreator = bet.creator_id === currentUser.id;
-            const creatorName = bet.creator ? bet.creator.name : 'Unknown';
-
-            let yourResult;
-            if (bet.status === 'won') {
-                yourResult = isCreator ? winAmount : -(winAmount / 2);
-            } else if (bet.status === 'lost') {
-                yourResult = isCreator ? -amount : (amount / 2);
-            } else {
-                yourResult = 0; // void/tie - no money changes hands
-            }
-
-            return {
-                type: 'bet',
-                isCreator,
-                creatorName,
-                yourResult,
-                sortDate: bet.resolved_at,
-                ...bet
-            };
+        const betEntries = (bets || []).map(b => {
+            const amount = Number(b.amount);
+            const win = b.potential_win ? Number(b.potential_win) : amount;
+            const notes = [b.admin_comment, b.leg_void_note ? 'Leg voided: ' + b.leg_void_note : ''].filter(Boolean).join(' | ');
+            return { type: 'bet', date: b.resolved_at, status: b.status, creatorId: b.creator_id,
+                bettor: b.creator ? b.creator.name : 'Unknown', description: b.description, odds: b.odds || '',
+                amount, win, image: b.image_url, notes };
         });
-
-        const adjustmentEntries = (adjustments || []).map(adj => {
-            const isTarget = adj.target_user_id === currentUser.id;
-            const targetName = adj.target ? adj.target.name : 'Unknown';
-            const yourResult = isTarget ? Number(adj.amount) : -(Number(adj.amount) / 2);
-
-            return {
-                type: 'adjustment',
-                isCreator: isTarget,
-                creatorName: targetName,
-                yourResult,
-                sortDate: adj.created_at,
-                reason: adj.reason,
-                ...adj
-            };
-        });
-
-        allBets = [...betEntries, ...adjustmentEntries].sort((a, b) => new Date(b.sortDate) - new Date(a.sortDate));
-
-        renderTab();
+        const adjEntries = (adjs || []).map(a => ({
+            type: 'adjustment', date: a.created_at, status: 'admin', targetId: a.target_user_id,
+            bettor: a.target ? a.target.name : 'Unknown', description: 'Admin Change', odds: '',
+            amount: Number(a.amount), win: null, image: null, notes: a.reason
+        }));
+        entries = [...betEntries, ...adjEntries];
+        render();
     }
 
-    function updateSummary(entries) {
-        if (currentUser.role === 'admin') {
-            document.querySelector('.summary-card').style.display = 'none';
-            return;
+    // Dollar effect of one entry on one player (same rules used on the Dashboard and Balances pages)
+    function effectFor(playerId, e) {
+        if (e.type === 'adjustment') return playerId === e.targetId ? e.amount : -(e.amount / 2);
+        const creator = playerId === e.creatorId;
+        if (e.status === 'won') return creator ? e.win : -(e.win / 2);
+        if (e.status === 'lost') return creator ? -e.amount : e.amount / 2;
+        return 0;
+    }
+
+    function periodFiltered() {
+        return entries.filter(e => period === 'alltime' || new Date(e.date) >= cycleStart);
+    }
+
+    function getFiltered() {
+        let list = periodFiltered();
+        if (month !== 'all') list = list.filter(e => monthKey(e.date) === month);
+        if (onlyMine && !isAdmin) list = list.filter(e => e.creatorId === currentUser.id || e.targetId === currentUser.id);
+        return list.sort((a, b) => new Date(b.date) - new Date(a.date));
+    }
+
+    function setPeriod(p) {
+        period = p;
+        document.getElementById('tabCycle').classList.toggle('active', p === 'cycle');
+        document.getElementById('tabAllTime').classList.toggle('active', p === 'alltime');
+        render();
+    }
+    function setMonth(m) { month = m; render(); }
+    function toggleMine() {
+        onlyMine = !onlyMine;
+        document.getElementById('tabMine').classList.toggle('active', onlyMine);
+        render();
+    }
+
+    function refreshMonthOptions() {
+        const sel = document.getElementById('monthSelect');
+        const months = [...new Set(periodFiltered().sort((a, b) => new Date(b.date) - new Date(a.date)).map(e => monthKey(e.date)))];
+        if (month !== 'all' && !months.includes(month)) month = 'all';
+        sel.innerHTML = '<option value="all">All months</option>' + months.map(m => `<option value="${esc(m)}" ${m === month ? 'selected' : ''}>${esc(m)}</option>`).join('');
+    }
+
+    function resultLabel(e) { return e.status === 'void' ? 'TIE / VOID' : e.status.toUpperCase(); }
+
+    function render() {
+        refreshMonthOptions();
+        const rows = getFiltered();
+        const table = document.getElementById('historyTable');
+        const cols = 8 + players.length + 2;
+
+        // Summary card (players only): this person's own results over the rows shown
+        if (!isAdmin) {
+            let won = 0, lost = 0;
+            rows.forEach(e => { const v = effectFor(currentUser.id, e); if (v > 0) won += v; else lost += -v; });
+            const net = won - lost;
+            document.getElementById('totalWon').textContent = money(won);
+            document.getElementById('totalLost').textContent = money(lost);
+            const n = document.getElementById('netTotal');
+            n.textContent = (net >= 0 ? '+' : '-') + money(net);
+            n.className = 'summary-value ' + (net >= 0 ? 'win' : 'lose');
         }
-        let totalWon = 0;
-        let totalLost = 0;
-        entries.forEach(b => {
-            if (b.yourResult > 0) totalWon += b.yourResult;
-            else totalLost += Math.abs(b.yourResult);
+
+        if (rows.length === 0) { table.innerHTML = '<tr><td class="empty">Nothing to show for this selection.</td></tr>'; return; }
+
+        const effCell = v => `<td class="num ${v > 0.005 ? 'pos' : v < -0.005 ? 'neg' : 'zero'}">${v > 0.005 ? '+' : v < -0.005 ? '-' : ''}${money(v)}</td>`;
+        const totals = players.map(() => 0);
+
+        let html = '<thead><tr><th>Date</th><th>Result</th><th>Bettor</th><th>Bet</th><th>Odds</th><th class="num">Wager</th><th class="num">To Win</th>'
+            + players.map(p => `<th class="num">${esc(p.name)}${p.id === currentUser.id ? ' (you)' : ''}</th>`).join('')
+            + '<th>Notes</th><th>Pic</th></tr></thead><tbody>';
+
+        rows.forEach((e, i) => {
+            const effects = players.map(p => effectFor(p.id, e));
+            effects.forEach((v, k) => totals[k] += v);
+            html += `<tr>
+                <td style="white-space:nowrap;">${new Date(e.date).toLocaleDateString('en-US')}</td>
+                <td><span class="badge ${e.status}">${resultLabel(e)}</span></td>
+                <td>${esc(e.bettor)}</td>
+                <td class="desc">${esc(e.description)}</td>
+                <td>${e.odds ? `<span class="odds-badge">${esc(e.odds)}</span>` : ''}</td>
+                <td class="num">${e.type === 'bet' ? money(e.amount) : ''}</td>
+                <td class="num">${e.type === 'bet' ? money(e.win) : ''}</td>
+                ${effects.map(effCell).join('')}
+                <td class="notes">${esc(e.notes)}</td>
+                <td>${e.image ? `<button class="pic-btn" onclick="togglePic(${i})">View</button>` : ''}</td>
+            </tr>`;
+            if (e.image) html += `<tr class="pic-row" id="pic-${i}" style="display:none;"><td colspan="${cols}"><img src="${esc(e.image)}"></td></tr>`;
         });
-        const net = totalWon - totalLost;
 
-        document.getElementById('totalWon').textContent = '$' + totalWon.toFixed(2);
-        document.getElementById('totalLost').textContent = '$' + totalLost.toFixed(2);
-        const netDiv = document.getElementById('netTotal');
-        netDiv.textContent = (net >= 0 ? '+$' : '-$') + Math.abs(net).toFixed(2);
-        netDiv.className = 'summary-value ' + (net >= 0 ? 'win' : 'lose');
+        html += '</tbody><tfoot><tr><td colspan="7" style="text-align:right;">Total (' + rows.length + ' rows)</td>'
+            + totals.map(effCell).join('') + '<td></td><td></td></tr></tfoot>';
+        table.innerHTML = html;
     }
 
-    function switchPeriod(period) {
-        currentPeriod = period;
-        document.getElementById('tabCycle').classList.toggle('active', period === 'cycle');
-        document.getElementById('tabAllTime').classList.toggle('active', period === 'alltime');
-        renderTab();
+    function togglePic(i) {
+        const r = document.getElementById('pic-' + i);
+        r.style.display = r.style.display === 'none' ? 'table-row' : 'none';
     }
 
-    function switchTab(tab) {
-        currentTab = tab;
-        document.getElementById('tabMine').classList.toggle('active', tab === 'mine');
-        document.getElementById('tabAll').classList.toggle('active', tab === 'all');
-        renderTab();
+    // Export: plain numbers (no $) so Excel can sum them
+    function exportRows() {
+        const rows = getFiltered();
+        const head = ['Date', 'Result', 'Bettor', 'Bet', 'Odds', 'Wager', 'To Win', ...players.map(p => p.name), 'Notes'];
+        const totals = players.map(() => 0);
+        const body = rows.map(e => {
+            const eff = players.map(p => effectFor(p.id, e));
+            eff.forEach((v, k) => totals[k] += v);
+            return [new Date(e.date).toLocaleDateString('en-US'), resultLabel(e), e.bettor, e.description, e.odds,
+                e.type === 'bet' ? e.amount.toFixed(2) : '', e.type === 'bet' ? e.win.toFixed(2) : '',
+                ...eff.map(v => v.toFixed(2)), e.notes];
+        });
+        body.push(['', '', '', 'TOTAL', '', '', '', ...totals.map(v => v.toFixed(2)), '']);
+        return [head, ...body];
     }
 
-    function renderTab() {
-        const listDiv = document.getElementById('betsList');
-        const statusDiv = document.getElementById('status');
+    function copyTable() {
+        const clean = c => String(c ?? '').replace(/[\t\r\n]+/g, ' ');
+        const tsv = exportRows().map(r => r.map(clean).join('\t')).join('\n');
+        const done = () => { const m = document.getElementById('copyMsg'); m.textContent = 'Copied! Paste into Excel.'; setTimeout(() => m.textContent = '', 3000); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(tsv).then(done).catch(() => fallbackCopy(tsv, done));
+        } else { fallbackCopy(tsv, done); }
+    }
+    function fallbackCopy(text, done) {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) { alert('Could not copy automatically.'); }
+        document.body.removeChild(ta);
+    }
 
-        const periodFiltered = currentPeriod === 'cycle'
-            ? allBets.filter(b => new Date(b.sortDate) >= cycleStart)
-            : allBets;
-
-        updateSummary(periodFiltered);
-
-        const displayBets = currentTab === 'mine'
-            ? periodFiltered.filter(b => b.isCreator)
-            : periodFiltered;
-
-        if (displayBets.length === 0) {
-            listDiv.innerHTML = '';
-            statusDiv.innerHTML = `<div class="no-bets">${currentTab === 'mine' ? "You haven't placed any bets yet" : "No resolved bets yet"}</div>`;
-            return;
-        }
-        statusDiv.innerHTML = '';
-
-        listDiv.innerHTML = displayBets.map(entry => {
-            const resultClass = entry.yourResult >= 0 ? 'win' : 'lose';
-            const resultSign = entry.yourResult >= 0 ? '+' : '-';
-
-            if (entry.type === 'adjustment') {
-                const resolvedDate = new Date(entry.created_at).toLocaleDateString();
-                const isAdmin = currentUser.role === 'admin';
-                return `
-                    <div class="bet-card">
-                        <div class="bet-top">
-                            <div class="bet-desc">Admin Change</div>
-                            <span class="outcome-badge" style="background:#7c3aed;color:white;">ADMIN</span>
-                        </div>
-                        <div class="bet-meta">${entry.creatorName} &middot; ${resolvedDate}</div>
-                        <div class="bet-row">
-                            <span>Reason</span>
-                        </div>
-                        <div class="bet-row" style="color:#cbd5e1; font-style: italic;">
-                            <span>${entry.reason}</span>
-                        </div>
-                        ${isAdmin ? `<div style="text-align:right; font-size:14px; color:#94a3b8;">Amount: $${Math.abs(Number(entry.amount)).toFixed(2)}</div>` : `<div class="result-amount ${resultClass}">${resultSign}$${Math.abs(entry.yourResult).toFixed(2)}</div>`}
-                    </div>
-                `;
-            }
-
-            const resolvedDate = entry.resolved_at ? new Date(entry.resolved_at).toLocaleDateString() : '';
-            const photoHtml = entry.image_url
-                ? `<img src="${entry.image_url}" class="bet-photo">`
-                : '';
-            const oddsHtml = entry.odds
-                ? `<span class="odds-badge">${entry.odds}</span>`
-                : '';
-
-            const isAdmin = currentUser.role === 'admin';
-
-            return `
-                <div class="bet-card">
-                    <div class="bet-top">
-                        <div class="bet-desc">${entry.description}${oddsHtml}</div>
-                        <span class="outcome-badge ${entry.status}">${entry.status === 'void' ? 'TIE / VOID' : entry.status.toUpperCase()}</span>
-                    </div>
-                    <div class="bet-meta">Bet by ${entry.isCreator ? 'you' : entry.creatorName} &middot; Resolved ${resolvedDate}</div>
-                    ${photoHtml}
-                    <div class="bet-row">
-                        <span>Wager</span>
-                        <span>$${Number(entry.amount).toFixed(2)}</span>
-                    </div>
-                    ${isAdmin ? '' : `<div class="result-amount ${resultClass}">${resultSign}$${Math.abs(entry.yourResult).toFixed(2)}</div>`}
-                    ${entry.admin_comment ? `<div class="admin-comment">"${entry.admin_comment}"</div>` : ''}
-                    ${entry.leg_void_note ? `<div class="admin-comment" style="color:#fbbf24;">Leg voided: ${entry.leg_void_note}</div>` : ''}
-                </div>
-            `;
-        }).join('');
+    function downloadCSV() {
+        const q = c => '"' + String(c ?? '').replace(/"/g, '""') + '"';
+        const csv = exportRows().map(r => r.map(q).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'sub-t-history.csv';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
     }
 
     init();
